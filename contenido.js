@@ -2,7 +2,7 @@
 //
 // Campos que puede tener cada día:
 //   tipo:    "Carta", "Canción", "Vale", "Foto", "Reto", "Regalo"
-//   titulo:  el título grande
+//   titulo:  el título grande (opcional)
 //   texto:   lista de párrafos
 //   cancion: { nombre, artista, enlace }   (enlace opcional, por ejemplo de Spotify)
 //   vale:    el texto del vale
@@ -13,7 +13,7 @@ export const FIRMA = "Mafer";
 export const PARA = "Dani";
 
 export const REGALOS = {
-  6: { tipo: "Carta", titulo: "Empieza la cuenta", texto: ["Desde junio, diciembre se veía lejísimos. Ya llegó.", "Cada día de aquí a Navidad hay un disco para ti en esta pared. Hoy solo quería decirte que me encanta ser tu persona."] },
+  6: { tipo: "Carta", texto: ["Hola amor, espero te guste mucho este regalo. Lo hice especialmente para ti. Feliz Navidad ❤️"] },
   7: { tipo: "Canción", titulo: "La primera del mixtape", cancion: { nombre: "Nombre de la canción", artista: "Banda" }, texto: ["Por qué esta canción me recuerda a ti."] },
   8: { tipo: "Vale", titulo: "Hoy mandas tú", vale: "Tú eliges la peli, sin quejas", texto: ["Válido cualquier noche de diciembre."] },
   9: { tipo: "Foto", titulo: "Nuestra primera foto", foto: "fotos/09.jpg", texto: ["Lo que pasó ese día."] },

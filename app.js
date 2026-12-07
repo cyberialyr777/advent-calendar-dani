@@ -289,7 +289,7 @@ async function pintarTrasera(d) {
   g.textAlign = "left";
   let y = M + 290;
   g.font = "italic 100px Bodoni";
-  for (const l of partir(g, r.titulo, A)) { y += 100; g.fillText(l, M, y); }
+  for (const l of r.titulo ? partir(g, r.titulo, A) : []) { y += 100; g.fillText(l, M, y); }
   y += 50;
   if (foto) {   // recorte tipo "cover"
     const h = 520, ar = A / h, fr = foto.width / foto.height;
@@ -312,7 +312,7 @@ async function pintarTrasera(d) {
   g.fillStyle = pal.tinta; g.font = '64px "Pirata One"'; g.textAlign = "right"; g.fillText(PARA, S - M, S - M);
   traseraTex.needsUpdate = true;
   // mismo contenido para lectores de pantalla
-  $("#lectura").textContent = [`Disco del ${d}. ${r.tipo}. ${r.titulo}.`, ...(bloque || []), ...(r.texto || []), FIRMA].join(" ");
+  $("#lectura").textContent = [`Disco del ${d}. ${r.tipo}.`, r.titulo || "", ...(bloque || []), ...(r.texto || []), FIRMA].join(" ");
 }
 
 /* ---------- Cámara ---------- */
