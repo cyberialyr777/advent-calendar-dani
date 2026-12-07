@@ -217,17 +217,30 @@ const atril = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.03, 0.18), laton); atr
   for (let i = 0; i < 3; i++) { const c = new THREE.Mesh(new THREE.ConeGeometry(0.24 - i * 0.05, 0.3, 9), verde); c.position.y = 0.3 + i * 0.17; c.castShadow = true; pino.add(c); }
 }
 
-/* ---------- Guirnalda de foquitos sobre el mueble ---------- */
+/* ---------- Guirnalda de pino con foquitos ---------- */
 const foquitos = [];
 {
   const yTope = M_Y0 + MH + 0.02, puntos = [];
-  for (let i = 0; i <= 120; i++) { const t = i / 120, x = -MW / 2 - 0.1 + t * (MW + 0.2); puntos.push(new THREE.Vector3(x, yTope + 0.05 - Math.abs(Math.sin(t * Math.PI * 3)) * 0.32, FONDO / 2 + 0.03)); }
+  for (let i = 0; i <= 160; i++) { const t = i / 160, x = -MW / 2 - 0.15 + t * (MW + 0.3); puntos.push(new THREE.Vector3(x, yTope + 0.06 - Math.abs(Math.sin(t * Math.PI * 3)) * 0.34, FONDO / 2 + 0.05)); }
   const curva = new THREE.CatmullRomCurve3(puntos);
-  escena.add(new THREE.Mesh(new THREE.TubeGeometry(curva, 200, 0.006, 6), new THREE.MeshBasicMaterial({ color: 0x0c0a09 })));
-  const geo = new THREE.SphereGeometry(0.03, 12, 8);
-  for (let i = 0; i < 44; i++) {
+  const N = 2600, aguja = new THREE.ConeGeometry(0.016, 0.13, 4); aguja.translate(0, 0.065, 0);
+  const ramas = new THREE.InstancedMesh(aguja, new THREE.MeshStandardMaterial({ roughness: 0.85 }), N);
+  const o = new THREE.Object3D(), col = new THREE.Color();
+  for (let i = 0; i < N; i++) {
+    o.position.copy(curva.getPointAt(Math.random())).add(new THREE.Vector3().randomDirection().multiplyScalar(0.03 + Math.random() * 0.035));
+    o.rotation.set(Math.random() * 6.3, Math.random() * 6.3, Math.random() * 6.3); o.updateMatrix(); ramas.setMatrixAt(i, o.matrix);
+    ramas.setColorAt(i, col.setHSL(0.34 + Math.random() * 0.07, 0.55, 0.16 + Math.random() * 0.14));
+  }
+  ramas.castShadow = true; escena.add(ramas);
+  const geo = new THREE.SphereGeometry(0.024, 12, 8);
+  for (let i = 0; i < 42; i++) {
     const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0x000000, toneMapped: false }));
-    m.position.copy(curva.getPoint((i + 0.5) / 44)).add(new THREE.Vector3(0, -0.04, 0)); escena.add(m); foquitos.push(m);
+    m.position.copy(curva.getPointAt((i + 0.5) / 42)).add(new THREE.Vector3((Math.random() - .5) * .05, -0.02 + (Math.random() - .5) * .06, 0.05)); escena.add(m); foquitos.push(m);
+  }
+  const esfera = new THREE.SphereGeometry(0.042, 20, 14), rojo = new THREE.MeshPhysicalMaterial({ color: 0x8a1022, roughness: 0.25, clearcoat: 1 });
+  for (let i = 0; i < 11; i++) {
+    const m = new THREE.Mesh(esfera, i % 3 === 1 ? laton : rojo);
+    m.position.copy(curva.getPointAt((i + 0.5) / 11)).add(new THREE.Vector3(0, -0.07, 0.05)); m.castShadow = true; escena.add(m);
   }
 }
 
@@ -244,19 +257,67 @@ function pintarDisco(d) {
   const c = discoTex.image, g = c.getContext("2d"), S = 1024, k = S / 2 / 0.48, pal = paletaDe(d);
   g.setTransform(1, 0, 0, 1, S / 2, S / 2);
   g.fillStyle = "#070707"; g.beginPath(); g.arc(0, 0, S / 2, 0, 7); g.fill();
-  for (let r = 0.17 * k; r < 0.465 * k; r += 1.8) { g.strokeStyle = `rgba(255,255,255,${0.02 + Math.random() * 0.04})`; g.lineWidth = 1; g.beginPath(); g.arc(0, 0, r, 0, 7); g.stroke(); }
-  g.fillStyle = pal.fondo; g.beginPath(); g.arc(0, 0, 0.16 * k, 0, 7); g.fill();
+  for (let r = 0.18 * k; r < 0.465 * k; r += 1.8) { g.strokeStyle = `rgba(255,255,255,${0.02 + Math.random() * 0.04})`; g.lineWidth = 1; g.beginPath(); g.arc(0, 0, r, 0, 7); g.stroke(); }
+  g.fillStyle = pal.fondo; g.beginPath(); g.arc(0, 0, 0.175 * k, 0, 7); g.fill();
   g.fillStyle = pal.tinta; g.textAlign = "center"; g.textBaseline = "middle";
-  g.font = `${0.075 * k}px "Pirata One"`; g.fillText(PARA, 0, -0.06 * k);
-  g.font = `500 ${0.05 * k}px Bodoni`; g.fillText(d, 0, 0.035 * k);
-  g.font = `600 ${0.016 * k}px Figtree`; g.fillText(`${fecha(d)}`, 0, 0.1 * k);
+  g.font = `${0.12 * k}px "Pirata One"`; g.fillText(PARA, 0, -0.035 * k);
+  g.font = `500 ${0.045 * k}px Bodoni`; g.fillText(`${d} de diciembre`, 0, 0.085 * k);
   g.fillStyle = "#000"; g.beginPath(); g.arc(0, 0, 0.008 * k, 0, 7); g.fill();
   discoTex.needsUpdate = true;
 }
 
+/* ---------- Contraportada: aquí se escribe el regalo ---------- */
+const traseraTex = lienzoTex(1600, 1600, () => {});
+const traseraActiva = new THREE.MeshStandardMaterial({ map: traseraTex, roughness: 0.6 });
+const fotos = {};
+const cargarFoto = src => fotos[src] ??= new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
+function partir(g, texto, ancho) {
+  const lineas = []; let l = "";
+  for (const p of String(texto).split(/\s+/)) { const prueba = l ? `${l} ${p}` : p; if (g.measureText(prueba).width > ancho && l) { lineas.push(l); l = p; } else l = prueba; }
+  if (l) lineas.push(l); return lineas;
+}
+const regaloDe = d => REGALOS[d] ?? { tipo: "Sorpresa", titulo: `Disco ${d}`, texto: [] };
+async function pintarTrasera(d) {
+  const r = regaloDe(d), pal = paletaDe(d), S = 1600, M = 130, A = S - 2 * M, g = traseraTex.image.getContext("2d");
+  const foto = r.foto ? await cargarFoto(r.foto) : null;
+  g.fillStyle = pal.fondo; g.fillRect(0, 0, S, S);
+  g.textBaseline = "alphabetic"; g.textAlign = "left";
+  g.font = "500 280px Bodoni"; g.fillStyle = pal.acento; g.fillText(d, M - 12, M + 210);
+  g.fillStyle = pal.tinta; g.textAlign = "right";
+  g.font = "600 52px Figtree"; g.fillText(r.tipo, S - M, M + 56);
+  g.font = "400 46px Figtree"; g.globalAlpha = .8; g.fillText(fecha(d), S - M, M + 118); g.globalAlpha = 1;
+  g.textAlign = "left";
+  let y = M + 290;
+  g.font = "italic 100px Bodoni";
+  for (const l of partir(g, r.titulo, A)) { y += 100; g.fillText(l, M, y); }
+  y += 50;
+  if (foto) {   // recorte tipo "cover"
+    const h = 520, ar = A / h, fr = foto.width / foto.height;
+    const sw = fr > ar ? foto.height * ar : foto.width, sh = fr > ar ? foto.height : foto.width / ar;
+    g.drawImage(foto, (foto.width - sw) / 2, (foto.height - sh) / 2, sw, sh, M, y, A, h); y += h + 60;
+  }
+  const bloque = r.cancion ? [r.cancion.nombre, r.cancion.artista] : r.vale ? [r.vale, `Vale firmado por ${FIRMA}`] : r.pista ? [r.pista, "Este regalo es de verdad: búscalo"] : null;
+  if (bloque) {
+    g.fillRect(M, y, A, 3); y += 86;
+    g.font = "italic 66px Bodoni"; for (const l of partir(g, bloque[0], A)) { g.fillText(l, M, y); y += 76; }
+    g.font = "400 46px Figtree"; g.globalAlpha = .8; g.fillText(bloque[1], M, y); g.globalAlpha = 1;
+    y += 40; g.fillRect(M, y, A, 3); y += 30;
+  }
+  // el texto se ajusta para caber antes de la firma
+  const libre = S - M - 140 - y; let tam = 62, lineas = [];
+  for (; tam >= 32; tam -= 2) { g.font = `400 ${tam}px Figtree`; lineas = (r.texto || []).flatMap(p => [...partir(g, p, A), ""]); if (lineas.length * tam * 1.45 <= libre) break; }
+  y += tam * 0.6;
+  for (const l of lineas) { if (l) { y += tam * 1.45; g.fillText(l, M, y); } else y += tam * 0.55; }
+  g.font = "italic 80px Bodoni"; g.fillStyle = pal.acento; g.fillText(FIRMA, M, S - M);
+  g.fillStyle = pal.tinta; g.font = '64px "Pirata One"'; g.textAlign = "right"; g.fillText(PARA, S - M, S - M);
+  traseraTex.needsUpdate = true;
+  // mismo contenido para lectores de pantalla
+  $("#lectura").textContent = [`Disco del ${d}. ${r.tipo}. ${r.titulo}.`, ...(bloque || []), ...(r.texto || []), FIRMA].join(" ");
+}
+
 /* ---------- Cámara ---------- */
-const vistaPared = { pos: new THREE.Vector3(), mira: new THREE.Vector3() };
-const vistaDisco = { pos: new THREE.Vector3(), mira: new THREE.Vector3() };
+const vista = () => ({ pos: new THREE.Vector3(), mira: new THREE.Vector3() });
+const vistaInicio = vista(), vistaPared = vista(), vistaDisco = vista(), vistaFunda = vista();
 let angosto = false;
 function ajustar() {
   const w = innerWidth, h = innerHeight, a = w / h, tan = Math.tan(THREE.MathUtils.degToRad(15));
@@ -267,16 +328,21 @@ function ajustar() {
   vistaPared.mira.set(0, angosto ? 2.9 : 3.05, 0.6);
   vistaPared.pos.set(0, angosto ? 3.1 : 3.3, 0.6 + dist);
   const centro = new THREE.Vector3(CONSOLA.x - 0.15, TOPE + 0.35, CONSOLA.z);
-  if (angosto) { vistaDisco.mira.copy(centro).add(new THREE.Vector3(0, -0.95, 0)); vistaDisco.pos.copy(centro).add(new THREE.Vector3(0.5, 1.7, 1.75 / (tan * a) * 0.75)); }
-  else { vistaDisco.mira.copy(centro).add(new THREE.Vector3(1.25, 0.1, 0)); vistaDisco.pos.copy(centro).add(new THREE.Vector3(0.7, 2.0, 7.2)); }
+  if (angosto) { vistaDisco.mira.copy(centro).add(new THREE.Vector3(0, -0.2, 0)); vistaDisco.pos.copy(centro).add(new THREE.Vector3(0.5, 1.7, 1.75 / (tan * a) * 0.9)); }
+  else { vistaDisco.mira.copy(centro).add(new THREE.Vector3(0.3, 0.1, 0)); vistaDisco.pos.copy(centro).add(new THREE.Vector3(0.7, 2.0, 6.4)); }
+  // de cerca a la contraportada, dejando aire abajo para los botones
+  const df = angosto ? 0.53 / (tan * a) : 0.66 / tan;
+  vistaFunda.mira.copy(ATRIL).add(new THREE.Vector3(0, angosto ? -0.1 : -0.12, 0));
+  vistaFunda.pos.copy(ATRIL).add(new THREE.Vector3(0, 0.12, df + 0.05));
+  vistaInicio.mira.copy(tocadiscos.position).add(new THREE.Vector3(-0.2, 0.1, 0));
+  vistaInicio.pos.copy(tocadiscos.position).add(new THREE.Vector3(0.9, 0.55, angosto ? 2.6 : 1.9));
 }
 addEventListener("resize", ajustar); ajustar();
-camara.position.copy(vistaPared.pos).add(new THREE.Vector3(0, -0.4, -2.5));
-const miraActual = vistaPared.mira.clone();
+camara.position.copy(vistaInicio.pos);
+const miraActual = vistaInicio.mira.clone();
 
 /* ---------- Interfaz ---------- */
 const $ = s => document.querySelector(s);
-const esc = t => String(t).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 let tAviso;
 const avisar = t => { const a = $("#aviso"); a.textContent = t; a.classList.add("visible"); clearTimeout(tAviso); tAviso = setTimeout(() => a.classList.remove("visible"), 2600); };
 function pintarCuenta() {
@@ -287,22 +353,22 @@ function pintarCuenta() {
   DIAS.forEach(d => { const b = document.createElement("button"); b.textContent = d <= hoy ? `Poner el disco del ${d}` : `Disco del ${d}, se abre el ${fecha(d)}`; b.onclick = () => elegir(d); nav.append(b); });
   fundas.forEach(f => f.frente.map = f.d <= hoy ? f.abierta : f.cerrada);
 }
-function abrirNotas(d) {
-  const r = REGALOS[d] ?? { tipo: "Sorpresa", titulo: `Disco ${d}`, texto: [] }, pal = paletaDe(d), n = $("#notas");
-  n.style.setProperty("--n-fondo", pal.fondo); n.style.setProperty("--n-tinta", pal.tinta); n.style.setProperty("--n-acento", pal.acento === "#e9b9a6" ? pal.tinta : pal.acento);
-  let bloque = "";
-  if (r.cancion) bloque = `<div class="bloque"><strong>${esc(r.cancion.nombre)}</strong><span>${esc(r.cancion.artista)}</span>${r.cancion.enlace ? `<br><a href="${esc(r.cancion.enlace)}" target="_blank" rel="noopener">Escuchar la canción</a>` : ""}</div>`;
-  else if (r.vale) bloque = `<div class="bloque"><strong>${esc(r.vale)}</strong><span>Vale por esto, firmado por ${esc(FIRMA)}</span></div>`;
-  else if (r.pista) bloque = `<div class="bloque"><strong>${esc(r.pista)}</strong><span>Este regalo es de verdad: búscalo</span></div>`;
-  const foto = r.foto ? `<img src="${esc(r.foto)}" alt="" onerror="this.remove()">` : "";
-  n.innerHTML = `<p class="numero" aria-hidden="true">${d}</p><p class="fecha">${esc(r.tipo)}, ${fecha(d)}</p>
-    <h2 id="tituloNotas">${esc(r.titulo)}</h2>${foto}${bloque}${(r.texto || []).map(p => `<p class="cuerpo">${esc(p)}</p>`).join("")}
-    <p class="firma">${esc(FIRMA)}</p><button type="button" id="regresar">Regresar el disco</button>`;
-  n.classList.add("abiertas"); n.setAttribute("aria-hidden", "false");
-  $("#regresar").onclick = regresar;
+function mostrarAcciones(si) {
+  const a = $("#acciones"); a.classList.toggle("visibles", si); a.setAttribute("aria-hidden", String(!si));
+  if (!si) return;
+  const c = regaloDe(sonando.d).cancion, e = $("#escuchar");
+  e.hidden = !c?.enlace; if (c?.enlace) e.href = c.enlace;
   $("#regresar").focus({ preventScroll: true });
 }
+$("#regresar").onclick = () => regresar();
 addEventListener("keydown", e => { if (e.key === "Escape" && sonando && dir > 0) regresar(); });
+
+let encendido = null;
+$("#encender").onclick = () => {
+  encendido = reloj.elapsedTime;
+  document.body.classList.add("encendido");
+  setTimeout(() => $("#entrada").remove(), 1200);
+};
 
 if (conPrueba) {
   const sel = $("#simular");
@@ -311,25 +377,24 @@ if (conPrueba) {
 }
 pintarCuenta();
 
-/* ---------- Secuencia: sacar, poner, tocar ---------- */
-const FIN = 3.5;
+/* ---------- Secuencia: sacar, poner, tocar, leer ---------- */
+const FIN = 4.6;
 let sonando = null, p = 0, dir = 0, velocidad = 0;
 const PRESENTA = new THREE.Vector3(-0.2, 2.15, 4.0);
-function elegir(d) {
-  if (sonando) return;
+async function elegir(d) {
+  if (sonando || encendido === null) return;
   if (d > hoy) return avisar(`El disco del ${d} se abre el ${fecha(d)}.`);
   sonando = fundas.find(f => f.d === d); dir = 1; p = quieto ? FIN : 0;
   pintarDisco(d); discoGrupo.visible = true;
+  sonando.grupo.children[0].material[5] = traseraActiva;
   document.body.classList.add("sonando");
+  await pintarTrasera(d);
 }
-function regresar() {
-  const n = $("#notas"); n.classList.remove("abiertas"); n.setAttribute("aria-hidden", "true");
-  dir = -1;
-  if (quieto) p = 0;
-}
+function regresar() { mostrarAcciones(false); dir = -1; if (quieto) p = 0; }
 function fin() {
   vistos.add(sonando.d); guardar();
   discoGrupo.visible = false; sonando.grupo.position.copy(sonando.casa); sonando.grupo.rotation.set(-0.07, 0, 0);
+  sonando.grupo.children[0].material[5] = traseraMat;
   const d = sonando.d; sonando = null; dir = 0;
   document.body.classList.remove("sonando");
   [...$("#navTeclado").children][d - 6]?.focus({ preventScroll: true });
@@ -339,12 +404,12 @@ const v = new THREE.Vector3(), w = new THREE.Vector3();
 const platoMundo = () => tocadiscos.localToWorld(new THREE.Vector3(PLATO.x, 0.172, PLATO.z));
 function pose() {
   const f = sonando;
-  const s1 = tramo(p, 0, 0.6), s2 = tramo(p, 0.5, 1.4), s3 = tramo(p, 1.4, 2.0), s4 = tramo(p, 2.0, 2.8), s5 = tramo(p, 2.2, 2.9), s6 = tramo(p, 2.8, 3.3);
-  // funda: sale del mueble, se presenta, va al atril
+  const s1 = tramo(p, 0, 0.6), s2 = tramo(p, 0.5, 1.4), s3 = tramo(p, 1.4, 2.0), s4 = tramo(p, 2.0, 2.8), s5 = tramo(p, 2.2, 3.1), s6 = tramo(p, 2.8, 3.3);
+  // funda: sale del mueble, se presenta, se voltea y queda en el atril mostrando la contraportada
   v.copy(f.casa).add(new THREE.Vector3(0, 0, 0.75 * s1));
   v.lerp(PRESENTA, s2).lerp(ATRIL, s5);
   f.grupo.position.copy(v);
-  f.grupo.rotation.set(-0.07 * (1 - s2) - 0.16 * s5, 0.35 * s5, Math.sin(s2 * Math.PI) * 0.06);
+  f.grupo.rotation.set(-0.07 * (1 - s2) - 0.1 * s5, Math.PI * s5, Math.sin(s2 * Math.PI) * 0.06);
   // disco: dentro de la funda, se desliza hacia afuera y vuela al plato
   if (p < 1.4) { discoGrupo.position.copy(v); discoGrupo.rotation.set(Math.PI / 2, 0, 0); }
   else {
@@ -353,10 +418,9 @@ function pose() {
     discoGrupo.position.copy(w);
     discoGrupo.rotation.set(Math.PI / 2 * (1 - s4), 0, 0);
   }
-  // brazo
   giro.rotation.y = REPOSO + (TOCANDO - REPOSO) * s6;
   giro.position.y = pivote.y + 0.09 - 0.022 * tramo(p, 3.15, 3.35);
-  return { cam: tramo(p, 0.2, 2.6), tocando: s6 > 0.98 };
+  return { cam: tramo(p, 0.2, 2.6), cerca: tramo(p, 3.3, 4.5), tocando: s6 > 0.98 };
 }
 
 /* ---------- Puntero ---------- */
@@ -370,7 +434,7 @@ const tocado = e => {
 };
 lienzo.addEventListener("pointermove", e => {
   paralaje.set((e.clientX / innerWidth) * 2 - 1, (e.clientY / innerHeight) * 2 - 1);
-  sobre = sonando ? null : tocado(e);
+  sobre = sonando || encendido === null ? null : tocado(e);
   lienzo.style.cursor = sobre ? "pointer" : "default";
 });
 lienzo.addEventListener("pointerdown", e => ini = [e.clientX, e.clientY]);
@@ -384,10 +448,12 @@ lienzo.addEventListener("pointerleave", () => { sobre = null; paralaje.set(0, 0)
 const reloj = new THREE.Clock();
 function cuadro() {
   const dt = Math.min(reloj.getDelta(), 0.05), t = reloj.elapsedTime;
-  // Entrada: se encienden las luces una vez
-  const luz = quieto ? 1 : tramo(t, 0.2, 2.4);
-  focoPared.intensity = 95 * luz; lampara.intensity = 2.2 * luz; frio.intensity = 2.5 * luz;
-  foquitos.forEach((f, i) => f.material.color.setRGB(1, 0.72, 0.38).multiplyScalar(2.2 * tramo(luz, i / 44 * 0.8, i / 44 * 0.8 + 0.2) * (0.85 + 0.15 * Math.sin(t * 1.7 + i * 1.3))));
+  // Entrada: al tocar "Encender las luces" se prenden la guirnalda y la sala, y la cámara se aleja
+  const desde = encendido === null ? -1 : t - encendido;
+  const luz = encendido === null ? 0.04 : quieto ? 1 : tramo(desde, 0.6, 3.2);
+  focoPared.intensity = 95 * luz; lampara.intensity = 2.2 * Math.max(luz, encendido === null ? 0.25 : 0); frio.intensity = 2.5 * Math.max(luz, 0.3);
+  const guirnalda = encendido === null ? 0 : quieto ? 1 : tramo(desde, 0.1, 1.8);
+  foquitos.forEach((f, i) => f.material.color.setRGB(1, 0.72, 0.38).multiplyScalar(2.4 * tramo(guirnalda, i / 42 * 0.8, i / 42 * 0.8 + 0.2) * (0.85 + 0.15 * Math.sin(t * 1.7 + i * 1.3))));
 
   for (const f of fundas) {
     if (f === sonando) continue;
@@ -397,21 +463,24 @@ function cuadro() {
     f.frente.emissiveIntensity = f.d === hoy && !vistos.has(f.d) ? 0.05 + 0.04 * Math.sin(t * 2.6) : 0;
   }
 
-  let mezcla = 0;
+  let mezcla = 0, cerca = 0;
   if (sonando) {
     p = Math.min(FIN, Math.max(0, p + dt * dir * (dir < 0 ? 1.6 : 1)));
-    const r = pose(); mezcla = r.cam;
+    const r = pose(); mezcla = r.cam; cerca = r.cerca;
     velocidad = acercar(velocidad, r.tocando && dir > 0 ? 3.5 : 0, dt, 1.5);
-    if (dir > 0 && p >= FIN && !$("#notas").classList.contains("abiertas")) abrirNotas(sonando.d);
+    if (dir > 0 && p >= FIN && !$("#acciones").classList.contains("visibles")) mostrarAcciones(true);
     if (dir < 0 && p <= 0) fin();
   } else velocidad = 0;
   disco.rotation.y -= velocidad * dt;
   led.material.color.setHex(velocidad > 0.5 ? 0xff9a3c : 0x3a1212);
 
-  // Cámara entre la pared y el tocadiscos, con un poco de paralaje
-  const objetivoPos = v.copy(vistaPared.pos).lerp(vistaDisco.pos, mezcla).add(new THREE.Vector3(paralaje.x * 0.35, -paralaje.y * 0.18, 0).multiplyScalar(1 - mezcla));
-  camara.position.lerp(objetivoPos, quieto ? 1 : Math.min(dt * 2.2, 1));
-  miraActual.lerp(w.copy(vistaPared.mira).lerp(vistaDisco.mira, mezcla), quieto ? 1 : Math.min(dt * 3, 1));
+  // Cámara: inicio, pared, tocadiscos y contraportada, con un poco de paralaje en la pared
+  const base = encendido === null ? vistaInicio : vistaPared;
+  const objetivoPos = v.copy(base.pos).lerp(vistaDisco.pos, mezcla).lerp(vistaFunda.pos, cerca)
+    .add(new THREE.Vector3(paralaje.x * 0.35, -paralaje.y * 0.18, 0).multiplyScalar(1 - mezcla));
+  const suave = quieto ? 1 : desde >= 0 && desde < 5 && !sonando ? Math.min(dt * 0.9, 1) : Math.min(dt * 2.4, 1);
+  camara.position.lerp(objetivoPos, suave);
+  miraActual.lerp(w.copy(base.mira).lerp(vistaDisco.mira, mezcla).lerp(vistaFunda.mira, cerca), quieto ? 1 : Math.min(dt * 3, 1));
   camara.lookAt(miraActual);
 
   if (!quieto) {
