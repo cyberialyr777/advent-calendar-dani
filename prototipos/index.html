@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Para Dani · prototipos</title>
+<style>
+  /* VOICE: íntimo, de noche, una sola pieza bien hecha por pantalla
+     IDEA: tres objetos de diciembre (globo de nieve, vinilo, casa) que guardan un regalo por día
+     PICTURE: la escena 3D ocupa la pantalla; el nombre enorme vive detrás del objeto
+     COLOUR/TYPE: negro, hueso, vino y luz de vela; serif editorial o gótica según la escena
+     LAYOUT: objeto al centro, texto mínimo en los bordes */
+  @font-face { font-family: "Cormorant"; src: url("fonts/cormorant-garamond-latin-300-italic.woff2") format("woff2"); font-style: italic; font-weight: 300; }
+  @font-face { font-family: "Cormorant"; src: url("fonts/cormorant-garamond-latin-500-normal.woff2") format("woff2"); font-weight: 500; }
+  @font-face { font-family: "Bodoni"; src: url("fonts/bodoni-moda-latin-400-italic.woff2") format("woff2"); font-style: italic; }
+  @font-face { font-family: "Bodoni"; src: url("fonts/bodoni-moda-latin-500-normal.woff2") format("woff2"); font-weight: 500; }
+  @font-face { font-family: "Pirata One"; src: url("fonts/pirata-one-latin-400-normal.woff2") format("woff2"); }
+  @font-face { font-family: "Figtree"; src: url("fonts/figtree-latin-400-normal.woff2") format("woff2"); font-weight: 400; }
+  @font-face { font-family: "Figtree"; src: url("fonts/figtree-latin-600-normal.woff2") format("woff2"); font-weight: 600; }
+
+  :root { --hueso: #ece5d8; --vino: #7d1424; --vela: #f2b65a; --gris: #9a978f; }
+  * { box-sizing: border-box; min-width: 0; }
+  html, body { margin: 0; height: 100%; overflow: hidden; }
+  body { color: var(--hueso); font: 400 16px/1.5 Figtree, system-ui, sans-serif; background: #000; }
+  canvas#escena { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; z-index: 1; }
+
+  .titulo { position: fixed; z-index: 0; margin: 0; pointer-events: none; white-space: nowrap; font-weight: 400; }
+  .borde { position: fixed; z-index: 2; bottom: clamp(16px, 3vw, 32px); font-size: 14px; color: var(--gris); pointer-events: none; }
+  #cuenta { left: clamp(18px, 4vw, 48px); color: var(--hueso); }
+  .pista { right: clamp(18px, 4vw, 48px); text-align: right; max-width: 40ch; }
+
+  nav.selector {
+    position: fixed; z-index: 3; top: 16px; left: 50%; transform: translateX(-50%);
+    display: flex; gap: 4px; padding: 4px; border-radius: 999px;
+    background: rgba(20,20,20,.6); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,.08);
+  }
+  nav.selector a { color: var(--gris); text-decoration: none; font-size: 14px; padding: 8px 16px; border-radius: 999px; min-height: 36px; transition: color .2s, background .2s; }
+  nav.selector a:hover { color: var(--hueso); }
+  nav.selector a[aria-current] { background: var(--hueso); color: #111; font-weight: 600; }
+
+  .proto { position: fixed; z-index: 3; right: 14px; top: 16px; font-size: 13px; color: var(--gris); display: flex; gap: 6px; align-items: center; }
+  .proto select { font: inherit; background: rgba(20,20,20,.7); color: var(--hueso); border: 1px solid #333; border-radius: 8px; padding: 6px 8px; }
+
+  .aviso { position: fixed; z-index: 4; left: 50%; bottom: 64px; transform: translate(-50%, 10px); background: #141414; border: 1px solid #2c2c2c;
+    padding: 10px 18px; border-radius: 999px; font-size: 15px; opacity: 0; transition: .25s; pointer-events: none; white-space: nowrap; }
+  .aviso.visible { opacity: 1; transform: translate(-50%, 0); }
+
+  /* Tarjeta del regalo (cada escena cambia sus colores) */
+  .velo { position: fixed; z-index: 5; inset: 0; display: grid; place-items: center; padding: 20px; background: rgba(0,0,0,.45);
+    opacity: 0; pointer-events: none; transition: opacity .4s; }
+  .velo.abierto { opacity: 1; pointer-events: auto; }
+  .tarjeta { width: min(440px, 100%); max-height: calc(100dvh - 40px); overflow: auto; padding: 34px 32px 28px; border-radius: 6px;
+    background: var(--t-fondo); color: var(--t-tinta); box-shadow: 0 40px 100px rgba(0,0,0,.6);
+    transform: translateY(24px) scale(.98); transition: transform .5s cubic-bezier(.2,.8,.2,1); }
+  .velo.abierto .tarjeta { transform: none; }
+  .tarjeta .fecha { margin: 0; font-size: 14px; opacity: .7; }
+  .tarjeta h2 { font: var(--t-titulo); margin: 6px 0 18px; color: var(--t-acento); text-wrap: balance; }
+  .tarjeta p { margin: 0 0 12px; font-size: 17px; line-height: 1.6; }
+  .tarjeta .firma { font: var(--t-titulo); font-size: 28px; color: var(--t-acento); margin-top: 18px; }
+  .cancion { display: flex; gap: 14px; align-items: center; background: #111; color: var(--hueso); border-radius: 10px; padding: 12px; margin: 0 0 14px; }
+  .disco { width: 52px; height: 52px; border-radius: 50%; flex: none; background: radial-gradient(circle, var(--vino) 0 20%, #000 21% 23%, #242424 24%); }
+  .cancion strong { display: block; } .cancion span { color: var(--gris); font-size: 14px; }
+  .vale { border: 1.5px dashed currentColor; border-radius: 10px; padding: 18px; text-align: center; margin: 0 0 14px; }
+  .vale strong { display: block; font: var(--t-titulo); font-size: 30px; color: var(--t-acento); } .vale span { font-size: 14px; opacity: .7; }
+  button.cerrar { display: block; margin: 22px 0 0 auto; font: 600 15px Figtree, sans-serif; border: 0; border-radius: 999px; padding: 12px 24px; cursor: pointer;
+    background: var(--t-tinta); color: var(--t-fondo); transition: transform .15s; }
+  button.cerrar:hover { transform: translateY(-1px); } button.cerrar:active { transform: scale(.97); }
+  :focus-visible { outline: 2px solid var(--vela); outline-offset: 3px; }
+  .solo-lector { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+  /* ----- Globo de nieve ----- */
+  [data-escena=globo] body { background: radial-gradient(80% 70% at 50% 45%, #1c2a24 0%, #08100d 55%, #000 100%); }
+  [data-escena=globo] .titulo { font: italic 300 clamp(180px, 38vw, 620px)/0.8 Cormorant, serif; left: 50%; top: 47%; transform: translate(-50%, -50%);
+    color: transparent; -webkit-text-stroke: 1px rgba(236,229,216,.38); letter-spacing: -0.02em; }
+  [data-escena=globo] { --t-fondo: rgba(18,26,22,.72); --t-tinta: var(--hueso); --t-acento: #f4d59a; --t-titulo: italic 300 48px/1 Cormorant, serif; }
+  [data-escena=globo] .tarjeta { backdrop-filter: blur(18px) saturate(1.2); border: 1px solid rgba(255,255,255,.12); }
+
+  /* ----- Vinilo ----- */
+  [data-escena=vinilo] body { background: #0a0909; }
+  [data-escena=vinilo] .titulo { font: 400 clamp(150px, 30vw, 460px)/0.8 "Pirata One", serif; color: var(--vino); left: clamp(12px, 3vw, 40px); top: 64px; }
+  [data-escena=vinilo] { --t-fondo: #111; --t-tinta: var(--hueso); --t-acento: #d23a4c; --t-titulo: 400 50px/1 "Pirata One", serif; }
+  .lista { position: fixed; z-index: 2; right: clamp(18px, 4vw, 56px); top: 50%; transform: translateY(-50%); width: 300px; display: none; }
+  [data-escena=vinilo] .lista { display: block; }
+  .lista h2 { font: 400 34px/1 "Pirata One", serif; margin: 0 0 14px; }
+  .lista ol { list-style: none; margin: 0; padding: 0; max-height: 62vh; overflow: auto; }
+  .lista button { all: unset; box-sizing: border-box; width: 100%; display: grid; grid-template-columns: 2.2em 1fr auto; gap: 8px; padding: 7px 4px; cursor: pointer;
+    border-bottom: 1px solid #222; font-size: 15px; transition: color .2s, padding .2s; }
+  .lista button:hover:not([aria-disabled=true]) { color: #fff; padding-left: 10px; }
+  .lista button[aria-disabled=true] { color: #555; cursor: default; }
+  .lista .hoy { color: var(--vela); }
+  .lista .n { font-variant-numeric: tabular-nums; color: #777; }
+  .lista .hoy .n { color: var(--vela); }
+
+  /* ----- Casita ----- */
+  [data-escena=casita] body { background: linear-gradient(#0a1226 0%, #141c33 60%, #1d2237 100%); }
+  [data-escena=casita] .titulo { font: italic 400 clamp(72px, 14vw, 220px)/1 Bodoni, serif; left: 50%; top: 64px; transform: translateX(-50%); text-align: center; color: #f3ead8; }
+  [data-escena=casita] { --t-fondo: #efe7da; --t-tinta: #2a0d14; --t-acento: var(--vino); --t-titulo: italic 400 44px/1.05 Bodoni, serif; }
+
+  @media (max-width: 760px) {
+    nav.selector { top: 10px; } nav.selector a { padding: 8px 12px; }
+    .proto { top: auto; bottom: 46px; right: 50%; transform: translateX(50%); }
+    .pista, .proto label { display: none; }
+    #cuenta { bottom: 96px; left: 0; right: 0; text-align: center; }
+    [data-escena=vinilo] .titulo { top: 70px; }
+    .lista { top: auto; bottom: 130px; transform: none; left: 18px; right: 18px; width: auto; }
+    .lista h2 { display: none; }
+    .lista ol { max-height: 26vh; }
+    [data-escena=casita] .titulo { top: 66px; }
+  }
+</style>
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.js" } }</script>
+</head>
+<body>
+<nav class="selector" aria-label="Prototipos">
+  <a href="#globo">Globo</a><a href="#vinilo">Vinilo</a><a href="#casita">Casita</a>
+</nav>
+<h1 class="titulo" id="titulo"></h1>
+<canvas id="escena" aria-hidden="true"></canvas>
+<section class="lista" aria-label="Lista de canciones"><h2>Diciembre, lado A</h2><ol id="pistas"></ol></section>
+<p class="borde" id="cuenta"></p>
+<p class="borde pista" id="pista"></p>
+<nav class="solo-lector" id="navTeclado" aria-label="Días del calendario"></nav>
+<div class="aviso" id="aviso" role="status" aria-live="polite"></div>
+<div class="velo" id="velo"><article class="tarjeta" id="tarjeta" role="dialog" aria-modal="true" aria-labelledby="tituloTarjeta"></article></div>
+<div class="proto"><label for="simular">Simular el</label><select id="simular"></select></div>
+
+<script type="module">
+{
+  const escenas = { globo: "Dani", vinilo: "Dani", casita: "Para Dani" };
+  const pistas = {
+    globo: "Arrastra para sacudirlo. Toca lo que brilla adentro.",
+    vinilo: "Elige la pista de hoy y deja que suene.",
+    casita: "Toca la ventana que se enciende."
+  };
+  const nombre = escenas[location.hash.slice(1)] ? location.hash.slice(1) : "globo";
+  document.documentElement.dataset.escena = nombre;
+  document.getElementById("titulo").textContent = escenas[nombre];
+  document.getElementById("pista").textContent = pistas[nombre];
+  document.querySelector(`nav.selector a[href="#${nombre}"]`).setAttribute("aria-current", "page");
+  addEventListener("hashchange", () => location.reload());
+  await document.fonts.ready;
+  await import(`./${nombre}.js`);
+  window.__listo = true;
+}
+</script>
+</body>
+</html>
