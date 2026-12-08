@@ -12,7 +12,7 @@ import { REGALOS, FIRMA, PARA } from "./contenido.js";
 await Promise.all(['500 80px Bodoni', 'italic 80px Bodoni', '80px "Pirata One"', '600 20px Figtree', '20px Figtree'].map(f => document.fonts.load(f)));
 
 /* ---------- Fechas y lo ya abierto ---------- */
-const DIAS = Array.from({ length: 20 }, (_, i) => i + 6);
+const DIAS = Array.from({ length: 18 }, (_, i) => i + 8);
 const quieto = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const conPrueba = location.hash === "#prueba";
 document.documentElement.classList.toggle("con-prueba", conPrueba);
@@ -22,7 +22,7 @@ function diaMexico() {
   if (p.year > 2026 || (p.year === 2026 && p.month === 12 && p.day > 25)) return 25;
   return p.year === 2026 && p.month === 12 ? p.day : 0;
 }
-let hoy = Math.max(diaMexico(), conPrueba ? 6 : 0);
+let hoy = Math.max(diaMexico(), conPrueba ? 8 : 0);
 const fecha = d => new Intl.DateTimeFormat("es-MX", { weekday: "long", day: "numeric", month: "long" }).format(new Date(2026, 11, d));
 const fechaCorta = d => `${d} dic`;
 let vistos = new Set();
@@ -78,7 +78,7 @@ suelo.rotation.x = -Math.PI / 2; suelo.receiveShadow = true; escena.add(suelo);
 const muro = new THREE.Mesh(new THREE.PlaneGeometry(30, 14), pared); muro.position.set(0, 7, -0.35); muro.receiveShadow = true; escena.add(muro);
 
 // Ventana con nieve, a la izquierda
-const VX = -5.1, VY = 3.4, VW = 1.5, VH = 3.4;
+const VX = -6.5, VY = 3.4, VW = 1.5, VH = 3.4;
 const noche = new THREE.Mesh(new THREE.PlaneGeometry(VW, VH), new THREE.MeshBasicMaterial({ toneMapped: false, map: lienzoTex(64, 256, (g, w, h) => {
   const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, "#0b1426"); gr.addColorStop(.75, "#22314f"); gr.addColorStop(1, "#5b6c8c"); g.fillStyle = gr; g.fillRect(0, 0, w, h);
 }) }));
@@ -101,8 +101,10 @@ const lampara = new THREE.PointLight(0xffb978, 0, 5, 1.8); lampara.position.set(
 const frio = new THREE.PointLight(0x8fb0ff, 0, 6, 1.6); frio.position.set(VX + 0.3, VY, 0.6); escena.add(frio);
 
 /* ---------- Mueble de discos ---------- */
-const COLS = 5, FILAS = 4, TABLA = 0.07, CELDA_W = 1.26, CELDA_H = 1.3, FONDO = 0.55;
+const vertical = innerWidth / innerHeight < 0.85;   // en celular la pared va de 3 × 6
+const COLS = vertical ? 3 : 6, FILAS = vertical ? 6 : 3, TABLA = 0.07, CELDA_W = 1.26, CELDA_H = 1.3, FONDO = 0.55;
 const MW = COLS * CELDA_W + (COLS + 1) * TABLA, MH = FILAS * CELDA_H + (FILAS + 1) * TABLA, M_Y0 = 0.5;
+focoPared.target.position.y = M_Y0 + MH / 2;
 const mueble = new THREE.Group(); escena.add(mueble);
 const tabla = (w, h, d, x, y, z) => { const t = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), nogal); t.position.set(x, y, z); t.castShadow = t.receiveShadow = true; mueble.add(t); };
 for (let c = 0; c <= COLS; c++) tabla(TABLA, MH, FONDO, -MW / 2 + TABLA / 2 + c * (CELDA_W + TABLA), M_Y0 + MH / 2, 0);
@@ -167,7 +169,7 @@ const traseraMat = new THREE.MeshStandardMaterial({ color: 0x1b1512, roughness: 
 const cantoMat = new THREE.MeshStandardMaterial({ color: 0x120e0c, roughness: 0.8 });
 DIAS.forEach((d, i) => {
   // orden en la pared: revuelto pero fijo
-  const lugar = [7, 14, 2, 11, 19, 0, 9, 16, 4, 13, 6, 18, 1, 10, 15, 3, 12, 17, 8, 5][i];
+  const lugar = [7, 14, 2, 11, 0, 9, 16, 4, 13, 6, 1, 10, 15, 3, 12, 17, 8, 5][i];
   const c = lugar % COLS, f = FILAS - 1 - Math.floor(lugar / COLS);
   const casa = new THREE.Vector3(-MW / 2 + TABLA + c * (CELDA_W + TABLA) + CELDA_W / 2, M_Y0 + TABLA + f * (CELDA_H + TABLA) + 0.53, 0.02);
   const abierta = lienzoTex(512, 512, (g) => dibujarPortada(g, d, false));
@@ -324,9 +326,9 @@ function ajustar() {
   angosto = a < 0.85;
   renderer.setSize(w, h, false); composer.setSize(w, h);
   camara.aspect = a; camara.updateProjectionMatrix();
-  const dist = Math.max(3.55 / tan, (MW / 2 + 0.15) / (tan * a));
-  vistaPared.mira.set(0, angosto ? 2.9 : 3.05, 0.6);
-  vistaPared.pos.set(0, angosto ? 3.1 : 3.3, 0.6 + dist);
+  const dist = Math.max((MH / 2 + (vertical ? 1.1 : 1.3)) / tan, (MW / 2 + 0.15) / (tan * a));
+  vistaPared.mira.set(0, M_Y0 + MH / 2 + (angosto ? 0.45 : 0.05), 0.6);
+  vistaPared.pos.set(0, M_Y0 + MH / 2 + (angosto ? 0.65 : 0.25), 0.6 + dist);
   const centro = new THREE.Vector3(CONSOLA.x - 0.15, TOPE + 0.35, CONSOLA.z);
   if (angosto) { vistaDisco.mira.copy(centro).add(new THREE.Vector3(0, -0.2, 0)); vistaDisco.pos.copy(centro).add(new THREE.Vector3(0.5, 1.7, 1.75 / (tan * a) * 0.9)); }
   else { vistaDisco.mira.copy(centro).add(new THREE.Vector3(0.3, 0.1, 0)); vistaDisco.pos.copy(centro).add(new THREE.Vector3(0.7, 2.0, 6.4)); }
