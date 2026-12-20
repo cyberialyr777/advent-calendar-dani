@@ -22,7 +22,12 @@
   body { background: #0f0b09; color: var(--hueso); font: 400 16px/1.55 Figtree, system-ui, sans-serif; }
   canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
 
-  .marca, .esquina, .aviso, .prueba { z-index: 2; }
+  .marca, .esquina, .aviso, .prueba, .sonido { z-index: 2; }
+  .sonido { position: fixed; top: clamp(18px, 3vw, 36px); right: clamp(18px, 3.5vw, 48px); min-height: 40px; padding: 8px 16px; border-radius: 999px; cursor: pointer;
+    font: 400 14px Figtree, sans-serif; color: var(--gris); background: rgba(20,15,12,.5); border: 1px solid rgba(236,229,216,.2);
+    opacity: 0; pointer-events: none; transition: opacity 1s 2.4s, color .2s, border-color .2s; }
+  body.encendido .sonido { opacity: 1; pointer-events: auto; }
+  .sonido:hover { color: var(--hueso); border-color: rgba(236,229,216,.5); }
   .marca { position: fixed; top: clamp(18px, 3vw, 36px); left: clamp(18px, 3.5vw, 48px); margin: 0; pointer-events: none;
     font: italic 400 clamp(26px, 2.6vw, 38px)/1 Bodoni, serif; }
   .marca small { display: block; margin-top: 8px; font: 400 14px/1.4 Figtree, sans-serif; color: var(--gris); }
@@ -60,13 +65,14 @@
   :focus-visible { outline: 2px solid var(--laton); outline-offset: 3px; }
 
   .solo-lector { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-  .prueba { position: fixed; top: 16px; right: 16px; font-size: 13px; color: var(--gris); display: none; gap: 6px; align-items: center; }
+  .prueba { position: fixed; top: 80px; right: 16px; font-size: 13px; color: var(--gris); display: none; gap: 6px; align-items: center; }
   .prueba select { font: inherit; color: var(--hueso); background: #1c1512; border: 1px solid #3a302a; border-radius: 8px; padding: 6px 8px; }
   html.con-prueba .prueba { display: flex; }
 
   @media (max-width: 700px) {
     #pista { display: none; }
     #cuenta { left: 0; right: 0; text-align: center; }
+    .marca small { max-width: 58vw; }
   }
   @media (prefers-reduced-motion: reduce) { .entrada, .acciones, .marca, .esquina { transition: none; } }
 </style>
@@ -77,6 +83,7 @@
 <canvas id="escena" aria-hidden="true"></canvas>
 <p class="esquina" id="cuenta"></p>
 <p class="esquina" id="pista">Elige el disco de hoy</p>
+<button type="button" class="sonido" id="sonido" aria-pressed="true">Música: sí</button>
 <nav class="solo-lector" id="navTeclado" aria-label="Discos"></nav>
 <div class="aviso" id="aviso" role="status" aria-live="polite"></div>
 <div class="acciones" id="acciones" aria-hidden="true">

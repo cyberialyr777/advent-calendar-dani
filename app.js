@@ -8,6 +8,7 @@ import { RenderPass } from "./vendor/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "./vendor/postprocessing/UnrealBloomPass.js";
 import { OutputPass } from "./vendor/postprocessing/OutputPass.js";
 import { REGALOS, FIRMA, PARA } from "./contenido.js";
+import { crearMusica } from "./musica.js";
 
 await Promise.all(['500 80px Bodoni', 'italic 80px Bodoni', '80px "Pirata One"', '600 20px Figtree', '20px Figtree'].map(f => document.fonts.load(f)));
 
@@ -367,8 +368,8 @@ function mostrarAcciones(si) {
 $("#regresar").onclick = () => regresar();
 // el audio del regalo se oye aquí mismo
 const voz = new Audio();
-voz.onended = voz.onpause = () => $("#oir").textContent = "Escuchar el audio";
-voz.onplay = () => $("#oir").textContent = "Pausar el audio";
+voz.onended = voz.onpause = () => { $("#oir").textContent = "Escuchar el audio"; ajustarMusica(); };
+voz.onplay = () => { $("#oir").textContent = "Pausar el audio"; ajustarMusica(); };
 voz.onerror = () => $("#oir").hidden = true;   // si el archivo todavía no está, no se ofrece
 $("#oir").onclick = () => voz.paused ? voz.play() : voz.pause();
 addEventListener("keydown", e => { if (e.key === "Escape" && sonando && dir > 0) regresar(); });
@@ -378,7 +379,23 @@ $("#encender").onclick = () => {
   encendido = reloj.elapsedTime;
   document.body.classList.add("encendido");
   setTimeout(() => $("#entrada").remove(), 1200);
+  ajustarMusica();
 };
+
+// música de fondo: empieza con las luces, se calla mientras suena el audio o si la pestaña no está a la vista
+const musica = crearMusica();
+let conMusica = true;
+function ajustarMusica() {
+  const debe = conMusica && encendido !== null && voz.paused && !document.hidden;
+  if (debe && !musica.sonando) musica.iniciar(); else if (!debe && musica.sonando) musica.pausar();
+}
+$("#sonido").onclick = () => {
+  conMusica = !conMusica;
+  $("#sonido").setAttribute("aria-pressed", String(conMusica));
+  $("#sonido").textContent = conMusica ? "Música: sí" : "Música: no";
+  ajustarMusica();
+};
+document.addEventListener("visibilitychange", ajustarMusica);
 
 if (conPrueba) {
   const sel = $("#simular");
