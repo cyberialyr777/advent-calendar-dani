@@ -54,7 +54,9 @@
     opacity: 0; transform: translateY(8px); transition: opacity .4s, transform .4s; pointer-events: none; }
   .acciones.visibles { opacity: 1; transform: none; pointer-events: auto; }
   .acciones button { background: var(--hueso); color: #17110e; border-color: var(--hueso); }
-  .acciones a[hidden] { display: none; }
+  .acciones a[hidden], .acciones button[hidden] { display: none; }
+  .acciones button.secundario { background: transparent; color: var(--hueso); border-color: rgba(236,229,216,.35); }
+  .acciones button.secundario:hover { background: var(--hueso); color: #17110e; }
   :focus-visible { outline: 2px solid var(--laton); outline-offset: 3px; }
 
   .solo-lector { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
@@ -79,6 +81,7 @@
 <div class="aviso" id="aviso" role="status" aria-live="polite"></div>
 <div class="acciones" id="acciones" aria-hidden="true">
   <a id="escuchar" target="_blank" rel="noopener" hidden>Escuchar la canción</a>
+  <button type="button" id="oir" class="secundario" hidden>Escuchar el audio</button>
   <button type="button" id="regresar">Regresar el disco</button>
 </div>
 <div class="solo-lector" id="lectura" aria-live="polite"></div>

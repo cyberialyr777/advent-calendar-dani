@@ -357,12 +357,20 @@ function pintarCuenta() {
 }
 function mostrarAcciones(si) {
   const a = $("#acciones"); a.classList.toggle("visibles", si); a.setAttribute("aria-hidden", String(!si));
-  if (!si) return;
-  const c = regaloDe(sonando.d).cancion, e = $("#escuchar");
+  const o = $("#oir");
+  if (!si) { voz.pause(); o.textContent = "Escuchar el audio"; return; }
+  const r = regaloDe(sonando.d), c = r.cancion, e = $("#escuchar");
   e.hidden = !c?.enlace; if (c?.enlace) e.href = c.enlace;
+  o.hidden = !r.audio; if (r.audio && !voz.src.endsWith(r.audio)) voz.src = r.audio;
   $("#regresar").focus({ preventScroll: true });
 }
 $("#regresar").onclick = () => regresar();
+// el audio del regalo se oye aquí mismo
+const voz = new Audio();
+voz.onended = voz.onpause = () => $("#oir").textContent = "Escuchar el audio";
+voz.onplay = () => $("#oir").textContent = "Pausar el audio";
+voz.onerror = () => $("#oir").hidden = true;   // si el archivo todavía no está, no se ofrece
+$("#oir").onclick = () => voz.paused ? voz.play() : voz.pause();
 addEventListener("keydown", e => { if (e.key === "Escape" && sonando && dir > 0) regresar(); });
 
 let encendido = null;

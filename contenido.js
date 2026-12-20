@@ -8,6 +8,7 @@
 //   vale:    el texto del vale
 //   foto:    ruta de la foto, por ejemplo "fotos/09.jpg"
 //   pista:   dónde buscar un regalo físico
+//   audio:   ruta de un audio que se oye en la página, por ejemplo "audios/22.m4a"
 
 export const FIRMA = "Mafer";
 export const PARA = "Dani";
@@ -27,7 +28,7 @@ export const REGALOS = {
   19: { tipo: "Carta", titulo: "Lo que quiero para 2027 contigo", texto: ["Saber más de ti. Pasar más tiempo juntos sin tener que estar en el trabajo. Ver más películas que te gusten a ti."] },
   20: { tipo: "Reto", texto: ["Mándame una canción que te recuerde a mí."] },
   21: { tipo: "Foto", foto: "fotos/21.jpg", texto: ["Seis meses de nosotros."] },
-  22: { tipo: "Audio", foto: "fotos/22.jpg", texto: ["Hoy te mando un audio contándote mi recuerdo favorito de nosotros."] },
+  22: { tipo: "Audio", foto: "fotos/22.jpg", audio: "audios/22.m4a", texto: ["Hoy te mando un audio contándote mi recuerdo favorito de nosotros."] },
   23: { tipo: "Canción", cancion: { nombre: "La playlist", artista: "Todas las canciones del calendario", enlace: "https://music.apple.com/mx/playlist/navidad-2026-dani-3/pl.u-WabZZvPte4DzeMg?l=en" }, texto: ["Todas las canciones del calendario en una sola playlist.", "Nothing Else Matters · Metallica", "LOVE. (feat. Zacari) · Kendrick Lamar", "Mystery of Love · Sufjan Stevens", "Wicked Game · Chris Isaak", "Embrace · Pastel Ghost", "Talk talk featuring troye sivan · Charli xcx & Troye Sivan"] },
   24: { tipo: "Carta", pista: "Pregúntame a mí por la pista", texto: ["Hoy tu regalo es una cartita de papel y está escondida en un lugar."] },
   25: { tipo: "Regalo", texto: ["Feliz Navidad, amor. Tu regalo te lo doy yo. Te amo."] }
