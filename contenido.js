@@ -26,7 +26,7 @@ export const REGALOS = {
   17: { tipo: "Foto", foto: "fotos/17.jpg", texto: ["Uno de mis recuerdos favoritos contigo ❤️ Te ves muy guapo."] },
   18: { tipo: "Vale", vale: "Una noche escuchando tus discos favoritos", texto: ["Completos, sin saltarnos ninguna canción."] },
   19: { tipo: "Carta", titulo: "Lo que quiero para 2027 contigo", texto: ["Saber más de ti. Pasar más tiempo juntos sin tener que estar en el trabajo. Ver más películas que te gusten a ti."] },
-  20: { tipo: "Reto", texto: ["Mándame una canción que te recuerde a mí."] },
+  20: { tipo: "Carta", texto: ["Sueño despierta con que vayamos de viaje por toda Europa. Me imagino que serían nuestros recuerdos más felices de todos, y de verdad quiero que lo hagamos."] },
   21: { tipo: "Foto", foto: "fotos/21.jpg", texto: ["Seis meses de nosotros."] },
   22: { tipo: "Audio", foto: "fotos/22.jpg", audio: "audios/22.m4a", texto: ["Aquí te dejo un audio contándote mi recuerdo favorito de nosotros."] },
   23: { tipo: "Canción", cancion: { nombre: "La playlist", artista: "Todas las canciones del calendario", enlace: "https://music.apple.com/mx/playlist/navidad-2026-dani-3/pl.u-WabZZvPte4DzeMg?l=en" }, texto: ["Todas las canciones del calendario en una sola playlist.", "Nothing Else Matters · Metallica", "LOVE. (feat. Zacari) · Kendrick Lamar", "Mystery of Love · Sufjan Stevens", "Wicked Game · Chris Isaak", "Embrace · Pastel Ghost", "Talk talk featuring troye sivan · Charli xcx & Troye Sivan"] },
