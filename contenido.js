@@ -28,7 +28,7 @@ export const REGALOS = {
   20: { tipo: "Reto", texto: ["Mándame una canción que te recuerde a mí."] },
   21: { tipo: "Foto", foto: "fotos/21.jpg", texto: ["Seis meses de nosotros."] },
   22: { tipo: "Audio", texto: ["Hoy te mando un audio contándote mi recuerdo favorito de nosotros."] },
-  23: { tipo: "Canción", cancion: { nombre: "La playlist", artista: "Todas las canciones del calendario" }, texto: ["Todas las canciones del calendario en una sola playlist."] },
+  23: { tipo: "Canción", cancion: { nombre: "La playlist", artista: "Todas las canciones del calendario", enlace: "https://music.apple.com/mx/playlist/navidad-2026-dani-3/pl.u-WabZZvPte4DzeMg?l=en" }, texto: ["Todas las canciones del calendario en una sola playlist."] },
   24: { tipo: "Carta", pista: "Pregúntame a mí por la pista", texto: ["Hoy tu regalo es una cartita de papel y está escondida en un lugar."] },
   25: { tipo: "Regalo", texto: ["Feliz Navidad, amor. Tu regalo te lo doy yo. Te amo."] }
 };
