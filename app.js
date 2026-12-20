@@ -294,9 +294,9 @@ async function pintarTrasera(d) {
   for (const l of r.titulo ? partir(g, r.titulo, A) : []) { y += 100; g.fillText(l, M, y); }
   y += 50;
   if (foto) {   // recorte tipo "cover"
-    const h = 520, ar = A / h, fr = foto.width / foto.height;
+    const h = 660, ar = A / h, fr = foto.width / foto.height;
     const sw = fr > ar ? foto.height * ar : foto.width, sh = fr > ar ? foto.height : foto.width / ar;
-    g.drawImage(foto, (foto.width - sw) / 2, (foto.height - sh) / 2, sw, sh, M, y, A, h); y += h + 60;
+    g.drawImage(foto, (foto.width - sw) / 2, (foto.height - sh) * 0.35, sw, sh, M, y, A, h); y += h + 60;   // un poco arriba del centro, donde suelen estar las caras
   }
   const bloque = r.cancion ? [r.cancion.nombre, r.cancion.artista] : r.vale ? [r.vale, `Vale firmado por ${FIRMA}`] : r.pista ? [r.pista, "Este regalo es de verdad: búscalo"] : null;
   if (bloque) {
