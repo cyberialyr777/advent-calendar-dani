@@ -307,7 +307,7 @@ async function pintarTrasera(d) {
   }
   // el texto se ajusta para caber antes de la firma
   const libre = S - M - 140 - y; let tam = 62, lineas = [];
-  for (; tam >= 32; tam -= 2) { g.font = `400 ${tam}px Figtree`; lineas = (r.texto || []).flatMap(p => [...partir(g, p, A), ""]); if (lineas.length * tam * 1.45 <= libre) break; }
+  for (; tam >= 32; tam -= 2) { g.font = `400 ${tam}px Figtree`; lineas = (r.texto || []).flatMap(p => [...partir(g, p, A), ""]); const alto = lineas.reduce((h, l) => h + tam * (l ? 1.45 : 0.55), tam * 0.6); if (alto <= libre) break; }
   y += tam * 0.6;
   for (const l of lineas) { if (l) { y += tam * 1.45; g.fillText(l, M, y); } else y += tam * 0.55; }
   g.font = "italic 80px Bodoni"; g.fillStyle = pal.acento; g.fillText(FIRMA, M, S - M);
