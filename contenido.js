@@ -24,10 +24,10 @@ export const REGALOS = {
   16: { tipo: "Reto", texto: ["Te dejo un pedacito de letra: “So close, no matter how far”. ¿De qué canción es?", "Si adivinas, tú eliges el plan del fin de semana."] },
   17: { tipo: "Foto", foto: "fotos/17.jpg", texto: ["Uno de mis recuerdos favoritos contigo. Te ves tan guapo."] },
   18: { tipo: "Vale", vale: "Una noche escuchando tus discos favoritos", texto: ["Completos, sin saltarnos ninguna canción."] },
-  19: { tipo: "Carta", titulo: "Lo que quiero para 2027 contigo", texto: ["Pasar más tiempo juntos. Hacer más picnics. Ver más películas que te gusten a ti. Escuchar más música que te guste a ti. Y lo que tú quieras proponer."] },
+  19: { tipo: "Carta", titulo: "Lo que quiero para 2027 contigo", texto: ["Saber más de ti. Pasar más tiempo juntos sin tener que estar en el trabajo. Ver más películas que te gusten a ti."] },
   20: { tipo: "Reto", texto: ["Mándame una canción que te recuerde a mí."] },
   21: { tipo: "Foto", foto: "fotos/21.jpg", texto: ["Seis meses de nosotros."] },
-  22: { tipo: "Reto", texto: ["Mándame un audio contándome tu recuerdo favorito de nosotros."] },
+  22: { tipo: "Audio", texto: ["Hoy te mando un audio contándote mi recuerdo favorito de nosotros."] },
   23: { tipo: "Canción", cancion: { nombre: "La playlist", artista: "Todas las canciones del calendario" }, texto: ["Todas las canciones del calendario en una sola playlist."] },
   24: { tipo: "Carta", pista: "Pregúntame a mí por la pista", texto: ["Hoy tu regalo es una cartita de papel y está escondida en un lugar."] },
   25: { tipo: "Regalo", texto: ["Feliz Navidad, amor. Tu regalo te lo doy yo. Te amo."] }
