@@ -34,6 +34,8 @@ export function crearMusica(carpeta = "audios/piano/") {
   let ctx, salida, disco, siguiente = 0, temporizador = null, ruido, piano = null;
 
   function preparar() {
+    // en iPhone, que suene como música aunque el teléfono esté en silencio
+    if (navigator.audioSession) try { navigator.audioSession.type = "playback"; } catch {}
     ctx = new AudioContext();
     // todo pasa por un "tocadiscos": sin graves ni agudos de más, un poco saturado
     salida = ctx.createGain(); salida.gain.value = 0;

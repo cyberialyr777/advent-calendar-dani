@@ -7,8 +7,8 @@ import { EffectComposer } from "./vendor/postprocessing/EffectComposer.js";
 import { RenderPass } from "./vendor/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "./vendor/postprocessing/UnrealBloomPass.js";
 import { OutputPass } from "./vendor/postprocessing/OutputPass.js";
-import { REGALOS, FIRMA, PARA } from "./contenido.js";
-import { crearMusica } from "./musica.js";
+import { REGALOS, FIRMA, PARA } from "./contenido.js?v=202612202239";
+import { crearMusica } from "./musica.js?v=202612202239";
 
 await Promise.all(['500 80px Bodoni', 'italic 80px Bodoni', '80px "Pirata One"', '600 20px Figtree', '20px Figtree'].map(f => document.fonts.load(f)));
 
